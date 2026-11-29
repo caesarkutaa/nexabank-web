@@ -220,14 +220,13 @@ export default function TransactionsPage() {
       <div className="hdr">
         <div>
           <h1 className="title">Transactions</h1>
-          <p className="sub">{pag.total} total records</p>
+          <p className="sub">Your account activity</p>
         </div>
       </div>
 
       {/* Stats */}
       <div className="stats-grid">
         {[
-          { l:'Total Records', v: stats.count.toString(),              Icon:Activity,     c:'#60a5fa', mono:false },
           { l:'Inflows',       v: sf(stats.credit),                    Icon:TrendingDown,  c:'#34d399', mono:true  },
           { l:'Outflows',      v: sf(stats.debit),                     Icon:TrendingUp,    c:'#f87171', mono:true  },
           { l:'Net',           v: sf(stats.credit - stats.debit),      Icon:DollarSign,    c:'#f59e0b', mono:true  },
@@ -350,7 +349,7 @@ export default function TransactionsPage() {
       {/* Pagination */}
       {pag.pages>1 && (
         <div className="pag">
-          <span className="pag-info">Page {pag.page} of {pag.pages} · {pag.total} total</span>
+          <span className="pag-info">Page {pag.page}</span>
           <div className="pag-btns">
             <button className="pagbtn" onClick={() => setPage(p=>Math.max(1,p-1))} disabled={page<=1}><ChevronLeft size={13}/> Prev</button>
             <button className="pagbtn" onClick={() => setPage(p=>Math.min(pag.pages,p+1))} disabled={page>=pag.pages}>Next <ChevronRight size={13}/></button>
@@ -370,7 +369,8 @@ export default function TransactionsPage() {
         @media(min-width:640px){.title{font-size:26px}}
         .sub{color:rgba(255,255,255,.4);font-size:13px;margin:3px 0 0}
         .stats-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-bottom:20px}
-        @media(min-width:640px){.stats-grid{grid-template-columns:repeat(4,1fr)}}
+        .scard:last-child{grid-column:1/-1}
+        @media(min-width:640px){.stats-grid{grid-template-columns:repeat(3,1fr)}.scard:last-child{grid-column:auto}}
         .scard{background:rgba(255,255,255,.03);border:1px solid rgba(255,255,255,.07);border-radius:12px;padding:13px}
         .scard-top{display:flex;align-items:center;gap:6px;margin-bottom:7px}
         .scard-label{font-size:11px;color:rgba(255,255,255,.38)}

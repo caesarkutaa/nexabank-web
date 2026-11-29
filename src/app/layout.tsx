@@ -3,6 +3,7 @@ import { Inter } from 'next/font/google';
 import './globals.css';
 import { Toaster } from 'sonner';
 import PinSetupGate from '../components/Pinsetupgate';
+import DynamicFavicon from '../components/DynamicFavicon';
 
 const inter = Inter({ subsets: ['latin'], display: 'swap' });
 
@@ -16,6 +17,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" suppressHydrationWarning>
       <head />
       <body className={inter.className} suppressHydrationWarning>
+        <DynamicFavicon />
         {children}
         <Toaster
           position="top-right"

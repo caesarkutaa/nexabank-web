@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import { useAdminStore } from './store/admin.store';
 import { useAdminAuth } from './hooks/useAdminAuth';
+import { useSiteConfig } from '../../hooks/Usesiteconfig';
 
 const NAV = [
   { href: '/admin/admin/dashboard',    Icon: LayoutDashboard, label: 'Dashboard'    },
@@ -34,6 +35,12 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
   const pathname     = usePathname();
   const admin        = useAdminStore(s => s.admin);
   const { logout }   = useAdminAuth();
+  const { config } = useSiteConfig();
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ?? 'http://localhost:3001';
+  const bankName = config?.bankName || 'Securesphere';
+  const logoUrl  = config?.logoUrl
+    ? (/^https?:\/\//i.test(config.logoUrl) ? config.logoUrl : `${API_BASE}${config.logoUrl}`)
+    : null;
 
   const [mounted,     setMounted]     = useState(false);
   const [sideOpen,    setSideOpen]    = useState(false);
@@ -75,9 +82,15 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
         <div style={{ padding: '18px 16px 14px', borderBottom: '1px solid rgba(255,255,255,.05)', flexShrink: 0 }}>
           <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: 14 }}>
             <Link href="/admin/dashboard" style={{ display: 'flex', alignItems: 'center', gap: 9, textDecoration: 'none' }}>
-              <div style={{ width: 32, height: 32, borderRadius: 9, background: 'linear-gradient(135deg,#f59e0b,#d97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: '#050d1a', flexShrink: 0 }}>N</div>
+              {logoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={logoUrl} alt={bankName} style={{ height: 32, width: 'auto', maxWidth: 40, objectFit: 'contain', flexShrink: 0 }}
+                  onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+              ) : (
+                <div style={{ width: 32, height: 32, borderRadius: 9, background: 'linear-gradient(135deg,#f59e0b,#d97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 14, fontWeight: 900, color: '#050d1a', flexShrink: 0 }}>{bankName.charAt(0).toUpperCase()}</div>
+              )}
               <div>
-                <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', letterSpacing: '-.3px', lineHeight: 1.2 }}>Securesphere</div>
+                <div style={{ fontSize: 14, fontWeight: 800, color: '#fff', letterSpacing: '-.3px', lineHeight: 1.2 }}>{bankName}</div>
                 <div style={{ fontSize: 9, fontWeight: 700, color: '#f59e0b', letterSpacing: '.1em', textTransform: 'uppercase' }}>Admin Panel</div>
               </div>
             </Link>
@@ -169,7 +182,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
               <h1 style={{ fontSize: 14, fontWeight: 700, color: '#fff', margin: 0, letterSpacing: '-.2px' }}>
                 {currentPage?.label ?? 'Admin Panel'}
               </h1>
-              <p style={{ fontSize: 10, color: 'rgba(255,255,255,.28)', margin: 0 }}>Securesphere Administration</p>
+              <p style={{ fontSize: 10, color: 'rgba(255,255,255,.28)', margin: 0 }}>{bankName} Administration</p>
             </div>
           </div>
 

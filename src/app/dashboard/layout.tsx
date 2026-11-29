@@ -15,6 +15,7 @@ import { useAuthStore } from '../store/auth.store';
 import { clearAuthCookies, setAuthCookies } from '../lib/api';
 import api from '../lib/api';
 import PinSetupGate from '../../components/Pinsetupgate';
+import { useSiteConfig } from '../hooks/Usesiteconfig';
 
 // ─── Routes that require approved KYC ────────────────────────────────────────
 // Must match KYC_REQUIRED_ROUTES in middleware.ts
@@ -241,6 +242,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const storeUser = useAuthStore(s => s.user);
   const setUser   = useAuthStore(s => s.setUser);
   const clearUser = useAuthStore(s => s.clearUser);
+  const { config } = useSiteConfig();
+  const API_BASE = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ?? 'http://localhost:3001';
+  const bankName = config?.bankName || 'Securesphere';
+  const logoUrl  = config?.logoUrl
+    ? (/^https?:\/\//i.test(config.logoUrl) ? config.logoUrl : `${API_BASE}${config.logoUrl}`)
+    : null;
 
   const [mounted,     setMounted]     = useState(false);
   const [sideOpen,    setSideOpen]    = useState(false);
@@ -334,8 +341,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* Logo */}
         <div className="flex items-center justify-between px-[18px] py-5 border-b border-white/[0.05] flex-shrink-0">
           <Link href="/dashboard" className="flex items-center gap-2.5 no-underline" onClick={() => setSideOpen(false)}>
-            <span className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-[15px] font-black text-[#050d1a] flex-shrink-0">N</span>
-            <span className="text-[16px] font-extrabold text-white tracking-tight">Securesphere</span>
+            {logoUrl ? (
+              // eslint-disable-next-line @next/next/no-img-element
+              <img src={logoUrl} alt={bankName} style={{ height: 32, width: 'auto', maxWidth: 40, objectFit: 'contain' }}
+                onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+            ) : (
+              <span className="w-8 h-8 rounded-[9px] bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-[15px] font-black text-[#050d1a] flex-shrink-0">{bankName.charAt(0).toUpperCase()}</span>
+            )}
+            <span className="text-[16px] font-extrabold text-white tracking-tight truncate">{bankName}</span>
           </Link>
           <button onClick={() => setSideOpen(false)} className="lg:hidden w-7 h-7 flex items-center justify-center bg-white/[0.06] border-none rounded-[7px] text-white/50 cursor-pointer hover:bg-white/10 hover:text-white transition-all">
             <X size={17} />
