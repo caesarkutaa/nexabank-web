@@ -149,3 +149,19 @@
 .animate-slide-in { animation: slideIn  0.35s ease        both; }
 .animate-dd-pop   { animation: dd-pop   0.14s ease        both; }
 .animate-pulse-ring { animation: pulse  2s    ease-in-out infinite; }
+/* ── Light mode (class "light" on <html>) ─────────────────────
+   Inverts the whole site, then flips hues back so brand colours
+   stay right, and un-inverts images/video so photos look normal.
+   Add data-no-invert to any element that must keep its original colours. */
+html.light {
+  filter: invert(1) hue-rotate(180deg);
+  color-scheme: light;
+}
+html.light img,
+html.light video,
+html.light canvas,
+html.light picture,
+html.light iframe,
+html.light [data-no-invert] {
+  filter: invert(1) hue-rotate(180deg);
+}

@@ -13,6 +13,7 @@ import {
 import api, { setAuthCookies } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
 import { useSiteConfig } from '../hooks/Usesiteconfig';
+import ThemeToggle from '../../components/ThemeToggle';
 
 const schema = z.object({
   username:     z.string().min(1, 'Username is required'),
@@ -140,9 +141,12 @@ export default function LoginPage() {
           )}
           <span className="text-[18px] font-extrabold text-white">{bankName}</span>
         </Link>
-        <Link href="/register" className="text-sm text-white/50 hover:text-white transition-colors no-underline">
-          No account? <span className="text-amber-500 font-semibold">Open one free →</span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <ThemeToggle />
+          <Link href="/register" className="text-sm text-white/50 hover:text-white transition-colors no-underline">
+            No account? <span className="text-amber-500 font-semibold">Open one free →</span>
+          </Link>
+        </div>
       </nav>
 
       {/* ── Main ── */}
