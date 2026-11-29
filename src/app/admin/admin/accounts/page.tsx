@@ -5,7 +5,7 @@ import {
   Search, Plus, Loader2, AlertCircle, ChevronLeft, ChevronRight,
   RefreshCw, X, Wallet, ArrowDownLeft,
   Snowflake, Flame, Trash2, DollarSign, Send, Globe, Building,
-  CheckCircle2, Copy, CreditCard, Calendar, Clock, ChevronDown,
+  CheckCircle2, Copy, CreditCard, Calendar, Clock, ChevronDown, Wand2,
 } from 'lucide-react';
 import adminApi from '../lib/api';
 
@@ -68,6 +68,58 @@ const TX_STATUS = [
   { value: 'pending',    label: 'Pending',    bg: 'rgba(245,158,11,.12)',  color: '#f59e0b' },
   { value: 'failed',     label: 'Failed',     bg: 'rgba(239,68,68,.12)',   color: '#f87171' },
 ];
+
+// ─── Generators (account no. / SWIFT-BIC / IBAN) ─────────────────────────────
+function rnd(n: number) {
+  const a = new Uint32Array(n);
+  crypto.getRandomValues(a);
+  return Array.from(a);
+}
+const genDigits = (len: number) => rnd(len).map(x => x % 10).join('');
+const genLetters = (len: number) => rnd(len).map(x => String.fromCharCode(65 + (x % 26))).join('');
+const genAlnum = (len: number) => rnd(len).map(x => '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ'[x % 36]).join('');
+
+const genAccountNumber = () => genDigits(10);                        // 10 random digits
+const genSwift = () => genLetters(4) + 'US' + genAlnum(2) + genAlnum(3); // 11-char BIC
+
+// Valid 9-digit ABA routing number (passes the 3-7-1 checksum)
+function genRouting() {
+  const d = rnd(8).map(x => x % 10);
+  d[0] = (d[0] % 3);                         // leading digit 0-2, like real ABA numbers
+  const w = [3, 7, 1, 3, 7, 1, 3, 7];
+  const sum = d.reduce((t, v, i) => t + v * w[i], 0);
+  return d.join('') + String((10 - (sum % 10)) % 10);
+}
+
+// Valid IBAN (real mod-97 check digits), GB layout: GBkk BBBB SSSSSS NNNNNNNN
+function genIban() {
+  const bban = genLetters(4) + genDigits(14);
+  const rearranged = bban + 'GB' + '00';
+  const numeric = rearranged.split('').map(c => (/[A-Z]/.test(c) ? String(c.charCodeAt(0) - 55) : c)).join('');
+  let rem = 0;
+  for (const ch of numeric) rem = (rem * 10 + Number(ch)) % 97;
+  const check = String(98 - rem).padStart(2, '0');
+  return `GB${check}${bban}`;
+}
+
+/** Input with a small "Generate" button inside it. */
+function GenInput({ value, onChange, placeholder, onGenerate }: {
+  value: string; onChange: (v: string) => void; placeholder: string; onGenerate: () => string;
+}) {
+  return (
+    <div style={{ position: 'relative' }}>
+      <input value={value} onChange={e => onChange(e.target.value)} placeholder={placeholder}
+        style={{ ...inp, paddingRight: 38 }} onFocus={fg} onBlur={br} />
+      <button type="button" title="Generate" aria-label="Generate"
+        onClick={() => onChange(onGenerate())}
+        style={{ position: 'absolute', right: 6, top: '50%', transform: 'translateY(-50%)', width: 26, height: 26,
+          display: 'flex', alignItems: 'center', justifyContent: 'center', borderRadius: 7, cursor: 'pointer',
+          background: 'rgba(245,158,11,.12)', border: '1px solid rgba(245,158,11,.3)', color: '#f59e0b' }}>
+        <Wand2 size={13} />
+      </button>
+    </div>
+  );
+}
 
 // ─── Copy button ─────────────────────────────────────────────────────────────
 function CopyBtn({ text }: { text: string }) {
@@ -486,8 +538,8 @@ function FundModal({ account, onClose, onDone }: { account: Account; onClose: ()
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <Lbl t="Sender Account Number" />
-                <input value={senderAccNum} onChange={e => setSenderAccNum(e.target.value)}
-                  placeholder="e.g. 4821039274" style={inp} onFocus={fg} onBlur={br} />
+                <GenInput value={senderAccNum} onChange={setSenderAccNum}
+                  placeholder="e.g. 4821039274" onGenerate={genAccountNumber} />
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <Lbl t="Sender Bank" />
@@ -540,8 +592,8 @@ function FundModal({ account, onClose, onDone }: { account: Account; onClose: ()
         {mode === 'interbank' && (
           <>
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Account Number" /><input value={toAcc} onChange={e => setToAcc(e.target.value)} placeholder="Account number" style={inp} onFocus={fg} onBlur={br} /></div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Routing Number" /><input value={routing} onChange={e => setRouting(e.target.value)} placeholder="9-digit routing" style={inp} onFocus={fg} onBlur={br} /></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Account Number" /><GenInput value={toAcc} onChange={setToAcc} placeholder="Account number" onGenerate={genAccountNumber} /></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Routing Number" /><GenInput value={routing} onChange={setRouting} placeholder="9-digit routing" onGenerate={genRouting} /></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Bank Name" /><BankAutocomplete value={bank} onChange={setBank} placeholder="Start typing bank name…" /></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Recipient Name" /><input value={recName} onChange={e => setRecName(e.target.value)} placeholder="Full name" style={inp} onFocus={fg} onBlur={br} /></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5, gridColumn: '1/-1' }}><Lbl t="Description" /><input value={desc} onChange={e => setDesc(e.target.value)} placeholder="Purpose…" style={inp} onFocus={fg} onBlur={br} /></div>
@@ -558,8 +610,8 @@ function FundModal({ account, onClose, onDone }: { account: Account; onClose: ()
             <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 12 }}>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Recipient Name" /><input value={recName} onChange={e => setRecName(e.target.value)} placeholder="Full name" style={inp} onFocus={fg} onBlur={br} /></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Recipient Bank" /><BankAutocomplete value={bank} onChange={setBank} placeholder="Start typing bank name…" /></div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="SWIFT / BIC" /><input value={swift} onChange={e => setSwift(e.target.value)} placeholder="CHASUS33" style={inp} onFocus={fg} onBlur={br} /></div>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="IBAN / Account #" /><input value={toAcc} onChange={e => setToAcc(e.target.value)} placeholder="IBAN or account number" style={inp} onFocus={fg} onBlur={br} /></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="SWIFT / BIC" /><GenInput value={swift} onChange={setSwift} placeholder="CHASUS33" onGenerate={genSwift} /></div>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="IBAN / Account #" /><GenInput value={toAcc} onChange={setToAcc} placeholder="IBAN or account number" onGenerate={genIban} /></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}><Lbl t="Country" /><input value={country} onChange={e => setCountry(e.target.value)} placeholder="United Kingdom" style={inp} onFocus={fg} onBlur={br} /></div>
               <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
                 <Lbl t="Currency" />

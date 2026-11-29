@@ -7,7 +7,7 @@ import {
   Phone, MapPin, Calendar, CreditCard, Lock, Unlock,
   RefreshCw, ArrowUpRight, ArrowDownLeft, Ban, Key,
   Pencil, Save, DollarSign, Building, Globe, FileText,
-  CheckCircle2, Clock, XCircle, Activity,
+  CheckCircle2, Clock, XCircle, Activity, Camera, Trash2,
 } from 'lucide-react';
 import adminApi from '../lib/api';
 import { formatDate, formatDateTime } from '../../../lib/utils';
@@ -608,6 +608,8 @@ function UserDetailModal({ userId, onClose, onRefresh }: { userId: string; onClo
   const [resetPwdOpen, setResetPwdOpen] = useState(false);
   const [actLoading,   setActLoading]   = useState(false);
   const [toast,        setToast]        = useState('');
+  const [picLoading,   setPicLoading]   = useState(false);
+  const picInput = useRef<HTMLInputElement>(null);
 
   const showToast = (msg: string) => { setToast(msg); setTimeout(() => setToast(''), 2800); };
 
@@ -621,6 +623,34 @@ function UserDetailModal({ userId, onClose, onRefresh }: { userId: string; onClo
   useEffect(() => { refresh(); }, [userId]);
 
   const user: AdminUserRecord | null = (data as any)?.user ?? null;
+
+  const handlePicturePick = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    if (!/^image\/(jpe?g|png|webp)$/.test(file.type)) { showToast('Only JPG, PNG or WEBP images'); return; }
+    if (file.size > 5 * 1024 * 1024) { showToast('Image must be under 5MB'); return; }
+    setPicLoading(true);
+    try {
+      const fd = new FormData();
+      fd.append('file', file);
+      const res = await adminApi.post(`/admin/users/${userId}/profile-picture`, fd, { headers: { 'Content-Type': 'multipart/form-data' } });
+      const url = (res.data.data ?? res.data).profilePictureUrl;
+      setData(d => d ? { ...d, user: { ...d.user, profilePictureUrl: url } } : d);
+      showToast('Profile picture updated'); onRefresh();
+    } catch (err: any) { showToast(err.response?.data?.message || 'Failed to upload picture'); }
+    finally { setPicLoading(false); }
+  };
+
+  const handlePictureRemove = async () => {
+    setPicLoading(true);
+    try {
+      await adminApi.delete(`/admin/users/${userId}/profile-picture`);
+      setData(d => d ? { ...d, user: { ...d.user, profilePictureUrl: undefined } } : d);
+      showToast('Profile picture removed'); onRefresh();
+    } catch (err: any) { showToast(err.response?.data?.message || 'Failed to remove picture'); }
+    finally { setPicLoading(false); }
+  };
 
   const handleBlock = async () => {
     setActLoading(true);
@@ -662,8 +692,25 @@ function UserDetailModal({ userId, onClose, onRefresh }: { userId: string; onClo
         {/* Header */}
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '18px 20px', borderBottom: '1px solid rgba(255,255,255,.07)', flexShrink: 0, flexWrap: 'wrap', gap: 10 }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12 }}>
-            <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#d97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 800, color: '#050d1a', overflow: 'hidden', flexShrink: 0 }}>
-              {user?.profilePictureUrl ? <img src={user.profilePictureUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : ini(user?.firstName, user?.lastName)}
+            <div style={{ position: 'relative', width: 44, height: 44, flexShrink: 0 }}>
+              <div style={{ width: 44, height: 44, borderRadius: '50%', background: 'linear-gradient(135deg,#f59e0b,#d97706)', display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: 16, fontWeight: 800, color: '#050d1a', overflow: 'hidden' }}>
+                {picLoading
+                  ? <Loader2 size={16} style={{ animation: 'spin 1s linear infinite' }} />
+                  : user?.profilePictureUrl ? <img src={user.profilePictureUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'cover' }} /> : ini(user?.firstName, user?.lastName)}
+              </div>
+              <input ref={picInput} type="file" accept="image/jpeg,image/png,image/webp" onChange={handlePicturePick} style={{ display: 'none' }} />
+              <button type="button" title="Change profile picture" aria-label="Change profile picture" disabled={picLoading}
+                onClick={() => picInput.current?.click()}
+                style={{ position: 'absolute', right: -4, bottom: -4, width: 20, height: 20, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f1623', border: '1px solid rgba(245,158,11,.5)', color: '#f59e0b', cursor: 'pointer', padding: 0 }}>
+                <Camera size={11} />
+              </button>
+              {user?.profilePictureUrl && (
+                <button type="button" title="Remove profile picture" aria-label="Remove profile picture" disabled={picLoading}
+                  onClick={handlePictureRemove}
+                  style={{ position: 'absolute', left: -4, bottom: -4, width: 20, height: 20, borderRadius: '50%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#0f1623', border: '1px solid rgba(239,68,68,.5)', color: '#f87171', cursor: 'pointer', padding: 0 }}>
+                  <Trash2 size={10} />
+                </button>
+              )}
             </div>
             <div>
               <div style={{ fontSize: 16, fontWeight: 800, color: '#fff' }}>{user?.firstName} {user?.lastName}</div>
@@ -1031,4 +1078,4 @@ export default function AdminUsersPage() {
       `}</style>
     </div>
   );
-}   
+}

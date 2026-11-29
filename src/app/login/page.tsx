@@ -194,7 +194,7 @@ export default function LoginPage() {
 
                   {/* Username */}
                   <div className="flex flex-col gap-1.5">
-                    <label className="text-[13px] font-semibold text-white/70">Username or Email</label>
+                    <label className="text-[13px] font-semibold text-white/70">Username</label>
                     <div className="relative">
                       <User size={15} className="absolute left-3.5 top-1/2 -translate-y-1/2 text-white/30 pointer-events-none" />
                       <input
