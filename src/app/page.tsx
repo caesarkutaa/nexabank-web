@@ -104,12 +104,12 @@ const FOOTER_LINKS: [string, [string, string][]][] = [
     ['Partners',  '/partners'],
   ]],
   ['Support', [
-    ['Help Center', '/help'],
+    
     ['Contact Us',  '/contact'],
     ['Security',    '/security'],
-    ['Status',      '/status'],
-    ['Community',   '/community'],
-    ['API Docs',    '/docs'],
+  
+   
+   
   ]],
   ['Legal', [
     ['Privacy Policy',   '/privacy'],

@@ -14,11 +14,14 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    // LIGHT is the default: the "light" class is on <html> from the server render,
+    // so there is no dark flash. The script below removes it only if the visitor
+    // has explicitly chosen dark with the toggle (saved in localStorage as 'dark').
+    <html lang="en" className="light" suppressHydrationWarning>
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{if(localStorage.getItem('theme')==='light')document.documentElement.classList.add('light')}catch(e){}`,
+            __html: `try{if(localStorage.getItem('theme')==='dark')document.documentElement.classList.remove('light')}catch(e){}`,
           }}
         />
       </head>
@@ -37,7 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
               color:        '#e2e8f0',
               borderRadius: '12px',
             },
-          }} 
+          }}
         />
       </body>
     </html>
