@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import api, { setAuthCookies } from '../lib/api';
 import { useAuthStore } from '../store/auth.store';
+import { useSiteConfig } from '../hooks/Usesiteconfig';
 
 const schema = z.object({
   username:     z.string().min(1, 'Username is required'),
@@ -32,6 +33,12 @@ const INP_BASE =
 export default function LoginPage() {
   const router  = useRouter();
   const setUser = useAuthStore((s) => s.setUser);
+  const { config } = useSiteConfig();
+  const API_BASE  = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ?? 'http://localhost:3001';
+  const bankName  = config?.bankName || 'Securesphere';
+  const logoUrl   = config?.logoUrl
+    ? (/^https?:\/\//i.test(config.logoUrl) ? config.logoUrl : `${API_BASE}${config.logoUrl}`)
+    : null;
 
   const [showPw,      setShowPw]      = useState(false);
   const [captcha,     setCaptcha]     = useState('');
@@ -122,10 +129,16 @@ export default function LoginPage() {
       {/* ── Nav ── */}
       <nav className="relative z-10 flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/[0.06]">
         <Link href="/" className="flex items-center gap-2.5 no-underline">
-          <div className="w-8 h-8 rounded-[8px] bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-base font-black text-[#050d1a]">
-            N
-          </div>
-          <span className="text-[18px] font-extrabold text-white">Securesphere</span>
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl} alt={bankName} style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+              onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          ) : (
+            <div className="w-8 h-8 rounded-[8px] bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-base font-black text-[#050d1a]">
+              {bankName.charAt(0).toUpperCase()}
+            </div>
+          )}
+          <span className="text-[18px] font-extrabold text-white">{bankName}</span>
         </Link>
         <Link href="/register" className="text-sm text-white/50 hover:text-white transition-colors no-underline">
           No account? <span className="text-amber-500 font-semibold">Open one free →</span>

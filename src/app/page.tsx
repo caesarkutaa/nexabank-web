@@ -274,7 +274,9 @@ export default function LandingPage() {
   const BASE      = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ?? 'http://localhost:3001';
   const bankName  = config?.bankName    || 'Securesphere';
   const tagline   = config?.bankTagline || 'Banking Built for the Modern Era';
-  const logoUrl   = config?.logoUrl     ? `${BASE}${config.logoUrl}` : null;
+  const logoUrl   = config?.logoUrl
+    ? (/^https?:\/\//i.test(config.logoUrl) ? config.logoUrl : `${BASE}${config.logoUrl}`)
+    : null;
   const copyright = config?.copyrightText || `© ${new Date().getFullYear()} ${bankName}, N.A. · Member FDIC · Equal Housing Lender`;
 
   const FEATURES = [
