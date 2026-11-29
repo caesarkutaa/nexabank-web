@@ -129,22 +129,22 @@ export default function LoginPage() {
 
       {/* ── Nav ── */}
       <nav className="relative z-10 flex items-center justify-between px-6 sm:px-10 py-5 border-b border-white/[0.06]">
-        <Link href="/" className="flex items-center gap-2.5 no-underline">
+        <Link href="/" className="flex items-center gap-2.5 no-underline min-w-0">
           {logoUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
-            <img src={logoUrl} alt={bankName} style={{ height: 34, width: 'auto', objectFit: 'contain' }}
+            <img src={logoUrl} alt={bankName} style={{ height: 34, width: 'auto', maxWidth: 110, flexShrink: 0, objectFit: 'contain' }}
               onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
           ) : (
             <div className="w-8 h-8 rounded-[8px] bg-gradient-to-br from-amber-500 to-amber-600 flex items-center justify-center text-base font-black text-[#050d1a]">
               {bankName.charAt(0).toUpperCase()}
             </div>
           )}
-          <span className="text-[18px] font-extrabold text-white">{bankName}</span>
+          <span className="text-[18px] font-extrabold text-white min-w-0 truncate">{bankName}</span>
         </Link>
-        <div className="flex items-center gap-4">
+        <div className="flex items-center gap-2.5 sm:gap-4 shrink-0">
           <ThemeToggle />
           <Link href="/register" className="text-sm text-white/50 hover:text-white transition-colors no-underline">
-            No account? <span className="text-amber-500 font-semibold">Open one free →</span>
+            <span className="hidden sm:inline">No account? </span><span className="text-amber-500 font-semibold whitespace-nowrap">Open one free →</span>
           </Link>
         </div>
       </nav>

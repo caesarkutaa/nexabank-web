@@ -383,17 +383,17 @@ export default function LandingPage() {
       <nav className="fixed top-0 left-0 right-0 z-50 transition-all duration-300"
         style={{ padding: scrolled ? '13px 0' : '20px 0', background: (scrolled || menuOpen) ? 'rgba(6,8,16,0.94)' : 'transparent', backdropFilter: (scrolled || menuOpen) ? 'blur(24px)' : 'none', borderBottom: (scrolled || menuOpen) ? '1px solid rgba(245,158,11,0.1)' : 'none' }}>
         <div className="max-w-[1200px] 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2.5">
+          <Link href="/" className="flex items-center gap-2.5 min-w-0">
             {logoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={logoUrl} alt={bankName} style={{ height:36, width:'auto', objectFit:'contain' }}
+              <img src={logoUrl} alt={bankName} style={{ height:36, width:'auto', maxWidth:110, flexShrink:0, objectFit:'contain' }}
                 onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
             ) : (
               <div style={{ width:36, height:36, borderRadius:10, background:'linear-gradient(135deg,#f59e0b,#d97706)', display:'flex', alignItems:'center', justifyContent:'center', fontSize:18, fontWeight:900, color:'#060810', boxShadow:'0 0 18px rgba(245,158,11,0.28)' }}>
                 {bankName.charAt(0).toUpperCase()}
               </div>
             )}
-            <span className="text-lg sm:text-xl font-extrabold text-white max-w-[150px] sm:max-w-none truncate" style={{ letterSpacing:'-0.3px' }}>{bankName}</span>
+            <span className="text-lg sm:text-xl font-extrabold text-white min-w-0 sm:max-w-none truncate" style={{ letterSpacing:'-0.3px' }}>{bankName}</span>
           </Link>
 
           <div className="hidden md:flex items-center gap-9">
@@ -402,8 +402,8 @@ export default function LandingPage() {
             ))}
           </div>
 
-          <div className="flex items-center gap-3">
-            <ThemeToggle />
+          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+            <div className="hidden sm:block"><ThemeToggle /></div>
             <Link href="/login" className="hidden sm:inline-flex text-[13px] font-medium text-white/70 px-4 py-2 rounded-lg hover:text-white hover:bg-white/[0.06] transition-all">Sign In</Link>
             <Link href="/register" className="text-[12px] sm:text-[13px] font-bold text-[#060810] px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg whitespace-nowrap transition-all hover:-translate-y-px"
               style={{ background:'linear-gradient(135deg,#f59e0b,#d97706)', boxShadow:'0 4px 16px rgba(245,158,11,0.22)' }}>
@@ -429,7 +429,11 @@ export default function LandingPage() {
                 style={{ borderBottom:'1px solid rgba(255,255,255,0.05)' }}>{l}</a>
             ))}
             <Link href="/login" onClick={() => setMenuOpen(false)}
-              className="block px-5 py-3.5 text-[14px] font-semibold" style={{ color:'#f59e0b' }}>Sign In</Link>
+              className="block px-5 py-3.5 text-[14px] font-semibold" style={{ color:'#f59e0b', borderBottom:'1px solid rgba(255,255,255,0.05)' }}>Sign In</Link>
+            <div className="flex items-center justify-between px-5 py-3">
+              <span className="text-[14px] font-medium text-white/75">Theme</span>
+              <ThemeToggle />
+            </div>
           </div>
         )}
       </nav>
