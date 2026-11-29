@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { FaCcVisa, FaCcMastercard, FaCcAmex, FaCcPaypal } from 'react-icons/fa';
 import { useSiteConfig } from '../app/hooks/Usesiteconfig';
+import ThemeToggle from '../components/ThemeToggle';
 
 /* ────────────────────────────────────────────────────────────
    DATA
@@ -143,6 +144,7 @@ function NetworkMark({
 
   return (
     <span
+      data-no-invert
       role="img"
       aria-label={label}
       title={label}
@@ -207,7 +209,7 @@ function PaymentCard({
 }) {
   const s = CARD_STYLES[variant];
   return (
-    <div style={{
+    <div data-no-invert style={{
       position: 'relative', width: '100%', aspectRatio: '1.586',
       containerType: 'inline-size',
       ...style,
@@ -401,6 +403,7 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-3">
+            <ThemeToggle />
             <Link href="/login" className="hidden sm:inline-flex text-[13px] font-medium text-white/70 px-4 py-2 rounded-lg hover:text-white hover:bg-white/[0.06] transition-all">Sign In</Link>
             <Link href="/register" className="text-[12px] sm:text-[13px] font-bold text-[#060810] px-3.5 sm:px-5 py-2 sm:py-2.5 rounded-lg whitespace-nowrap transition-all hover:-translate-y-px"
               style={{ background:'linear-gradient(135deg,#f59e0b,#d97706)', boxShadow:'0 4px 16px rgba(245,158,11,0.22)' }}>

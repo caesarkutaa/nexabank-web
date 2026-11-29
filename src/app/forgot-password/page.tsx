@@ -11,6 +11,8 @@ import {
   AlertCircle, Loader2, Lock, Eye, EyeOff, Shield
 } from 'lucide-react';
 import api from '../lib/api';
+import './forgot-password.css';
+import { useSiteConfig } from '../hooks/Usesiteconfig';
 
 type Stage = 'email' | 'otp' | 'reset' | 'done';
 
@@ -29,6 +31,12 @@ type ResetForm = z.infer<typeof resetSchema>;
 
 export default function ForgotPasswordPage() {
   const router              = useRouter();
+  const { config }          = useSiteConfig();
+  const bankName            = config?.bankName || 'Securesphere';
+  const API_BASE            = process.env.NEXT_PUBLIC_API_URL?.replace('/api/v1', '') ?? 'http://localhost:3001';
+  const logoUrl             = config?.logoUrl
+    ? (/^https?:\/\//i.test(config.logoUrl) ? config.logoUrl : `${API_BASE}${config.logoUrl}`)
+    : null;
   const [stage, setStage]   = useState<Stage>('email');
   const [email, setEmail]   = useState('');
   const [otp, setOtp]       = useState(['', '', '', '', '', '']);
@@ -116,8 +124,14 @@ export default function ForgotPasswordPage() {
 
       <nav className="fp-nav">
         <Link href="/" className="fp-logo">
-          <div className="fp-logo-icon">N</div>
-          <span className="fp-logo-text">Securesphere</span>
+          {logoUrl ? (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={logoUrl} alt={bankName} style={{ height: 34, width: 'auto', maxWidth: 120, objectFit: 'contain' }}
+              onError={e => { (e.target as HTMLImageElement).style.display = 'none'; }} />
+          ) : (
+            <div className="fp-logo-icon">{bankName[0]}</div>
+          )}
+          <span className="fp-logo-text">{bankName}</span>
         </Link>
         <Link href="/login" className="fp-nav-link">← Back to login</Link>
       </nav>
@@ -150,24 +164,24 @@ export default function ForgotPasswordPage() {
               <p className="fp-desc">
                 Enter your email address and we'll send you a 6-digit reset code.
               </p>
-              <div className="field-group">
-                <label className="field-label">Email Address</label>
-                <div className="field-wrap">
-                  <Mail size={15} className="field-icon" />
+              <div className="fp-field-group">
+                <label className="fp-field-label">Email Address</label>
+                <div className="fp-field-wrap">
+                  <span className="fp-field-icon"><Mail size={15} /></span>
                   <input
                     {...emailForm.register('email')}
                     type="email"
-                    className={`field-input ${emailForm.formState.errors.email ? 'field-error' : ''}`}
+                    className={`fp-field-input ${emailForm.formState.errors.email ? 'fp-field-error' : ''}`}
                     placeholder="john@example.com"
                     autoFocus
                   />
                 </div>
                 {emailForm.formState.errors.email && (
-                  <span className="field-msg">{emailForm.formState.errors.email.message}</span>
+                  <span className="fp-field-msg">{emailForm.formState.errors.email.message}</span>
                 )}
               </div>
-              <button type="submit" className="btn-fp" disabled={loading}>
-                {loading ? <><Loader2 size={16} className="spin" /> Sending...</> : <>Send Reset Code <ArrowRight size={16} /></>}
+              <button type="submit" className="fp-btn-fp" disabled={loading}>
+                {loading ? <><Loader2 size={16} className="fp-spin" /> Sending...</> : <>Send Reset Code <ArrowRight size={16} /></>}
               </button>
               <Link href="/login" className="fp-back-link">
                 <ArrowLeft size={14} /> Back to login
@@ -194,8 +208,8 @@ export default function ForgotPasswordPage() {
                   />
                 ))}
               </div>
-              <button className="btn-fp" onClick={verifyOtp} disabled={loading || otp.join('').length !== 6}>
-                {loading ? <><Loader2 size={16} className="spin" /> Verifying...</> : <>Verify Code <ArrowRight size={16} /></>}
+              <button className="fp-btn-fp" onClick={verifyOtp} disabled={loading || otp.join('').length !== 6}>
+                {loading ? <><Loader2 size={16} className="fp-spin" /> Verifying...</> : <>Verify Code <ArrowRight size={16} /></>}
               </button>
               <button className="fp-ghost-btn" onClick={() => { setStage('email'); setError(''); setOtp(['','','','','','']); }}>
                 <ArrowLeft size={14} /> Try a different email
@@ -207,44 +221,44 @@ export default function ForgotPasswordPage() {
           {stage === 'reset' && (
             <form onSubmit={resetForm.handleSubmit(doReset)} className="fp-form">
               <p className="fp-desc">Choose a strong new password for your account.</p>
-              <div className="field-group">
-                <label className="field-label">New Password</label>
-                <div className="field-wrap">
-                  <Lock size={15} className="field-icon" />
+              <div className="fp-field-group">
+                <label className="fp-field-label">New Password</label>
+                <div className="fp-field-wrap">
+                  <span className="fp-field-icon"><Lock size={15} /></span>
                   <input
                     {...resetForm.register('newPassword')}
                     type={showPw ? 'text' : 'password'}
-                    className={`field-input field-input-pw ${resetForm.formState.errors.newPassword ? 'field-error' : ''}`}
+                    className={`fp-field-input fp-field-input-pw ${resetForm.formState.errors.newPassword ? 'fp-field-error' : ''}`}
                     placeholder="New strong password"
                   />
-                  <button type="button" className="field-eye" onClick={() => setShowPw(!showPw)}>
+                  <button type="button" className="fp-field-eye" onClick={() => setShowPw(!showPw)}>
                     {showPw ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
                 </div>
                 {resetForm.formState.errors.newPassword && (
-                  <span className="field-msg">{resetForm.formState.errors.newPassword.message}</span>
+                  <span className="fp-field-msg">{resetForm.formState.errors.newPassword.message}</span>
                 )}
               </div>
-              <div className="field-group">
-                <label className="field-label">Confirm New Password</label>
-                <div className="field-wrap">
-                  <Lock size={15} className="field-icon" />
+              <div className="fp-field-group">
+                <label className="fp-field-label">Confirm New Password</label>
+                <div className="fp-field-wrap">
+                  <span className="fp-field-icon"><Lock size={15} /></span>
                   <input
                     {...resetForm.register('confirmPassword')}
                     type={showCPw ? 'text' : 'password'}
-                    className={`field-input field-input-pw ${resetForm.formState.errors.confirmPassword ? 'field-error' : ''}`}
+                    className={`fp-field-input fp-field-input-pw ${resetForm.formState.errors.confirmPassword ? 'fp-field-error' : ''}`}
                     placeholder="Repeat new password"
                   />
-                  <button type="button" className="field-eye" onClick={() => setShowCPw(!showCPw)}>
+                  <button type="button" className="fp-field-eye" onClick={() => setShowCPw(!showCPw)}>
                     {showCPw ? <EyeOff size={14} /> : <Eye size={14} />}
                   </button>
                 </div>
                 {resetForm.formState.errors.confirmPassword && (
-                  <span className="field-msg">{resetForm.formState.errors.confirmPassword.message}</span>
+                  <span className="fp-field-msg">{resetForm.formState.errors.confirmPassword.message}</span>
                 )}
               </div>
-              <button type="submit" className="btn-fp" disabled={loading}>
-                {loading ? <><Loader2 size={16} className="spin" /> Resetting...</> : <>Reset Password <ArrowRight size={16} /></>}
+              <button type="submit" className="fp-btn-fp" disabled={loading}>
+                {loading ? <><Loader2 size={16} className="fp-spin" /> Resetting...</> : <>Reset Password <ArrowRight size={16} /></>}
               </button>
             </form>
           )}
@@ -262,7 +276,7 @@ export default function ForgotPasswordPage() {
                 <Shield size={14} color="#f59e0b" />
                 <span>A security confirmation was sent to your email</span>
               </div>
-              <button className="btn-fp" onClick={() => router.push('/login')}>
+              <button className="fp-btn-fp" onClick={() => router.push('/login')}>
                 Go to Login <ArrowRight size={16} />
               </button>
             </div>
@@ -270,191 +284,6 @@ export default function ForgotPasswordPage() {
         </div>
       </div>
 
-      <style jsx>{`
-        .fp-page {
-          min-height: 100vh; background: #050d1a;
-          font-family: 'Sora', 'Inter', system-ui, sans-serif;
-          display: flex; flex-direction: column;
-          position: relative;
-        }
-        .fp-bg { position: fixed; inset: 0; pointer-events: none; z-index: 0; }
-        .fp-orb { position: absolute; border-radius: 50%; filter: blur(80px); }
-        .fp-orb-1 {
-          width: 500px; height: 500px;
-          background: radial-gradient(circle, rgba(245,158,11,0.1) 0%, transparent 70%);
-          top: -100px; right: -100px;
-        }
-        .fp-orb-2 {
-          width: 400px; height: 400px;
-          background: radial-gradient(circle, rgba(59,130,246,0.08) 0%, transparent 70%);
-          bottom: 0; left: -50px;
-        }
-        .fp-grid {
-          position: absolute; inset: 0;
-          background-image:
-            linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px),
-            linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px);
-          background-size: 60px 60px;
-        }
-        .fp-nav {
-          position: relative; z-index: 10;
-          display: flex; align-items: center; justify-content: space-between;
-          padding: 20px 40px;
-          border-bottom: 1px solid rgba(255,255,255,0.06);
-        }
-        .fp-logo { display: flex; align-items: center; gap: 10px; text-decoration: none; }
-        .fp-logo-icon {
-          width: 34px; height: 34px;
-          background: linear-gradient(135deg, #f59e0b, #d97706);
-          border-radius: 8px;
-          display: flex; align-items: center; justify-content: center;
-          font-weight: 900; font-size: 16px; color: #050d1a;
-        }
-        .fp-logo-text { font-size: 18px; font-weight: 800; color: white; }
-        .fp-nav-link { font-size: 14px; color: rgba(255,255,255,0.45); text-decoration: none; transition: color 0.2s; }
-        .fp-nav-link:hover { color: white; }
-
-        .fp-center {
-          flex: 1; display: flex; align-items: center; justify-content: center;
-          padding: 40px 20px; position: relative; z-index: 1;
-        }
-        .fp-card {
-          width: 100%; max-width: 400px;
-          background: rgba(255,255,255,0.03);
-          border: 1px solid rgba(255,255,255,0.09);
-          border-radius: 20px; padding: 36px;
-          display: flex; flex-direction: column; gap: 20px;
-        }
-        .fp-progress {
-          display: flex; align-items: center; margin-bottom: 4px;
-        }
-        .fp-progress-item { display: flex; align-items: center; flex: 1; }
-        .fp-progress-item:last-child { flex: 0; }
-        .fp-progress-dot {
-          width: 10px; height: 10px; border-radius: 50%;
-          background: rgba(255,255,255,0.12);
-          flex-shrink: 0;
-          transition: background 0.3s;
-        }
-        .fp-dot-active { background: #f59e0b; }
-        .fp-progress-line {
-          flex: 1; height: 2px;
-          background: rgba(255,255,255,0.08);
-          margin: 0 6px;
-          transition: background 0.3s;
-        }
-        .fp-line-done { background: rgba(245,158,11,0.4); }
-
-        .fp-title { font-size: 22px; font-weight: 800; color: white; letter-spacing: -0.4px; }
-        .fp-alert {
-          display: flex; align-items: center; gap: 8px;
-          background: rgba(239,68,68,0.1);
-          border: 1px solid rgba(239,68,68,0.25);
-          color: #fca5a5;
-          padding: 11px 14px; border-radius: 10px;
-          font-size: 13px; font-weight: 500;
-        }
-        .fp-form { display: flex; flex-direction: column; gap: 16px; }
-        .fp-desc { font-size: 14px; color: rgba(255,255,255,0.5); line-height: 1.65; }
-
-        .field-group { display: flex; flex-direction: column; gap: 6px; }
-        .field-label { font-size: 13px; font-weight: 600; color: rgba(255,255,255,0.65); }
-        .field-wrap { position: relative; }
-        .field-icon {
-          position: absolute; left: 13px; top: 50%; transform: translateY(-50%);
-          color: rgba(255,255,255,0.28); pointer-events: none;
-        }
-        .field-input {
-          width: 100%;
-          background: rgba(255,255,255,0.05);
-          border: 1px solid rgba(255,255,255,0.1);
-          border-radius: 10px;
-          padding: 11px 14px 11px 40px;
-          font-size: 14px; color: white; outline: none;
-          transition: border-color 0.2s, background 0.2s;
-          font-family: inherit;
-        }
-        .field-input::placeholder { color: rgba(255,255,255,0.22); }
-        .field-input:focus { border-color: rgba(245,158,11,0.5); background: rgba(255,255,255,0.07); }
-        .field-input-pw { padding-right: 42px; }
-        .field-error { border-color: rgba(239,68,68,0.5) !important; }
-        .field-eye {
-          position: absolute; right: 13px; top: 50%; transform: translateY(-50%);
-          background: none; border: none;
-          color: rgba(255,255,255,0.3); cursor: pointer; padding: 0;
-          display: flex; align-items: center; transition: color 0.2s;
-        }
-        .field-eye:hover { color: rgba(255,255,255,0.7); }
-        .field-msg { font-size: 12px; color: #fca5a5; }
-
-        .fp-otp-group { display: flex; gap: 10px; justify-content: center; }
-        .fp-otp {
-          width: 50px; height: 58px;
-          background: rgba(255,255,255,0.05);
-          border: 1.5px solid rgba(255,255,255,0.1);
-          border-radius: 12px;
-          text-align: center;
-          font-size: 22px; font-weight: 800; color: white;
-          font-family: 'JetBrains Mono', monospace;
-          outline: none; transition: all 0.2s; caret-color: #f59e0b;
-        }
-        .fp-otp:focus { border-color: rgba(245,158,11,0.6); background: rgba(245,158,11,0.05); }
-        .fp-otp-filled { border-color: rgba(245,158,11,0.4); }
-
-        .btn-fp {
-          width: 100%;
-          display: flex; align-items: center; justify-content: center; gap: 8px;
-          background: linear-gradient(135deg, #f59e0b, #d97706);
-          color: #050d1a; border: none; border-radius: 12px;
-          padding: 14px; font-size: 15px; font-weight: 700;
-          cursor: pointer; font-family: inherit; transition: all 0.2s;
-        }
-        .btn-fp:hover:not(:disabled) {
-          transform: translateY(-1px);
-          box-shadow: 0 12px 30px rgba(245,158,11,0.35);
-        }
-        .btn-fp:disabled { opacity: 0.55; cursor: not-allowed; }
-
-        .fp-back-link {
-          display: flex; align-items: center; justify-content: center; gap: 6px;
-          font-size: 13px; color: rgba(255,255,255,0.35);
-          text-decoration: none; transition: color 0.2s;
-        }
-        .fp-back-link:hover { color: rgba(255,255,255,0.7); }
-        .fp-ghost-btn {
-          background: none; border: none;
-          color: rgba(255,255,255,0.35); font-size: 13px;
-          cursor: pointer; font-family: inherit;
-          display: flex; align-items: center; justify-content: center; gap: 6px;
-          transition: color 0.2s;
-        }
-        .fp-ghost-btn:hover { color: rgba(255,255,255,0.7); }
-
-        /* Done */
-        .fp-done { display: flex; flex-direction: column; align-items: center; gap: 16px; text-align: center; }
-        .fp-done-icon {
-          width: 72px; height: 72px;
-          background: rgba(16,185,129,0.1);
-          border: 1px solid rgba(16,185,129,0.25);
-          border-radius: 50%;
-          display: flex; align-items: center; justify-content: center;
-        }
-        .fp-done-security {
-          display: flex; align-items: center; gap: 7px;
-          font-size: 12px; color: rgba(255,255,255,0.35);
-          background: rgba(245,158,11,0.06);
-          border: 1px solid rgba(245,158,11,0.15);
-          padding: 8px 14px; border-radius: 100px;
-        }
-
-        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
-        .spin { animation: spin 1s linear infinite; }
-
-        @media (max-width: 480px) {
-          .fp-nav { padding: 16px 20px; }
-          .fp-card { padding: 24px; }
-        }
-      `}</style>
     </div>
   );
 }

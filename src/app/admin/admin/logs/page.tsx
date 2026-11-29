@@ -43,12 +43,13 @@ function Toast({ msg, type }: { msg: string; type: 'ok' | 'err' }) {
 
 /* ── Image upload field (Cloudinary via backend) ─────────────── */
 function ImageUploadField({
-  label, currentUrl, uploadEndpoint, onUploaded, hint,
+  label, currentUrl, uploadEndpoint, field, onUploaded, hint,
 }: {
   label: string;
   currentUrl: string;
   uploadEndpoint: string;       // e.g. '/admin/settings/branding/logo'
-  onUploaded: (url: string) => void;
+  field: 'logoUrl' | 'faviconUrl'; // which field of the returned config is this image
+  onUploaded: (url: string, fullConfig: SiteConfig) => void;
   hint?: string;
 }) {
   const [uploading, setUploading] = useState(false);
@@ -65,9 +66,9 @@ function ImageUploadField({
         headers: { 'Content-Type': 'multipart/form-data' },
       });
       const d = res.data?.data ?? res.data;
-      // Service returns full SiteConfig — grab the relevant url
-      const url: string = d.logoUrl || d.faviconUrl || '';
-      onUploaded(url);
+      // Service returns the full SiteConfig — read the field that belongs to THIS upload
+      const url: string = d[field] || '';
+      onUploaded(url, d as SiteConfig);
     } catch (e: any) {
       setErr(e?.response?.data?.message || 'Upload failed');
     } finally {
@@ -183,16 +184,16 @@ function BrandingTab({ cfg, onSaved }: { cfg: SiteConfig; onSaved: (c: SiteConfi
       {/* Logo & Favicon — uploaded to Cloudinary */}
       <Card>
         <SectionTitle><ImageIcon size={13} style={{ marginRight: 7, verticalAlign: 'middle' }} />Logo & Favicon</SectionTitle>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 28 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 28 }}>
           <ImageUploadField
             label="Bank Logo"
             currentUrl={logoUrl}
             uploadEndpoint="/admin/settings/branding/logo"
+            field="logoUrl"
             hint="Displayed in navbar and footer · PNG/SVG recommended"
-            onUploaded={url => {
+            onUploaded={(url, full) => {
               setLogoUrl(url);
-              // Also patch the local cfg so preview updates instantly
-              onSaved({ ...cfg, logoUrl: url });
+              onSaved(full);          // use the server's copy so nothing goes stale
               invalidateSiteConfig();
             }}
           />
@@ -200,10 +201,11 @@ function BrandingTab({ cfg, onSaved }: { cfg: SiteConfig; onSaved: (c: SiteConfi
             label="Favicon"
             currentUrl={faviconUrl}
             uploadEndpoint="/admin/settings/branding/favicon"
+            field="faviconUrl"
             hint="Shown in browser tab · ICO or 32×32 PNG"
-            onUploaded={url => {
+            onUploaded={(url, full) => {
               setFaviconUrl(url);
-              onSaved({ ...cfg, faviconUrl: url });
+              onSaved(full);
               invalidateSiteConfig();
             }}
           />
@@ -213,7 +215,7 @@ function BrandingTab({ cfg, onSaved }: { cfg: SiteConfig; onSaved: (c: SiteConfi
       {/* Bank identity */}
       <Card>
         <SectionTitle><Building2 size={13} style={{ marginRight: 7, verticalAlign: 'middle' }} />Bank Identity</SectionTitle>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14 }}>
           {field('Bank Name',  'bankName',   'e.g. Securesphere')}
           {field('Tagline',    'bankTagline','e.g. Banking for the future')}
         </div>
@@ -222,7 +224,7 @@ function BrandingTab({ cfg, onSaved }: { cfg: SiteConfig; onSaved: (c: SiteConfi
       {/* Contact */}
       <Card>
         <SectionTitle><Mail size={13} style={{ marginRight: 7, verticalAlign: 'middle' }} />Contact & Support</SectionTitle>
-        <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14 }}>
           {field('Support Email',        'supportEmail',        'support@Securesphere.com')}
           {field('Support Phone',        'supportPhone',        '+1 (800) 000-0000')}
           {field('Headquarters Address', 'headquartersAddress', '123 Main St, New York, NY')}

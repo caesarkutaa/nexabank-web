@@ -12,6 +12,7 @@ import {
 import { useAdminStore } from './store/admin.store';
 import { useAdminAuth } from './hooks/useAdminAuth';
 import { useSiteConfig } from '../../hooks/Usesiteconfig';
+import ThemeToggle from '../../../components/ThemeToggle';
 
 const NAV = [
   { href: '/admin/admin/dashboard',    Icon: LayoutDashboard, label: 'Dashboard'    },
@@ -187,6 +188,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+            <ThemeToggle />
             {/* Live indicator */}
             <div style={{ display: 'flex', alignItems: 'center', gap: 5, padding: '5px 10px', background: 'rgba(52,211,153,.07)', border: '1px solid rgba(52,211,153,.18)', borderRadius: 8 }}>
               <div style={{ width: 6, height: 6, borderRadius: '50%', background: '#34d399', animation: 'adm-pulse 2s infinite' }} />

@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import api from '../lib/api'
 import { useSiteConfig } from '../hooks/Usesiteconfig';
+import ThemeToggle from '../../components/ThemeToggle';
 
 /* ── Country data ──────────────────────────────────────────── */
 const COUNTRIES = [
@@ -291,9 +292,12 @@ export default function RegisterPage() {
           )}
           <span className="font-extrabold text-[17px] text-white">{bankName}</span>
         </Link>
-        <Link href="/login" className="text-sm text-white/38 hover:text-white/70 transition-colors no-underline">
-          Already have an account? <span className="text-amber-400 font-semibold">Sign in →</span>
-        </Link>
+        <div className="flex items-center gap-4">
+          <ThemeToggle />
+          <Link href="/login" className="text-sm text-white/38 hover:text-white/70 transition-colors no-underline">
+            Already have an account? <span className="text-amber-400 font-semibold">Sign in →</span>
+          </Link>
+        </div>
       </nav>
 
       {/* Layout */}

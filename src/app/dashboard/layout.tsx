@@ -16,6 +16,7 @@ import { clearAuthCookies, setAuthCookies } from '../lib/api';
 import api from '../lib/api';
 import PinSetupGate from '../../components/Pinsetupgate';
 import { useSiteConfig } from '../hooks/Usesiteconfig';
+import ThemeToggle from '../../components/ThemeToggle';
 
 // ─── Routes that require approved KYC ────────────────────────────────────────
 // Must match KYC_REQUIRED_ROUTES in middleware.ts
@@ -446,6 +447,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
 
           <div className="flex items-center gap-2">
+            <ThemeToggle />
             {/* KYC alert chip in header — shows when not approved */}
             {user?.kycStatus && user.kycStatus !== 'approved' && (
               <Link href="/dashboard/kyc"
