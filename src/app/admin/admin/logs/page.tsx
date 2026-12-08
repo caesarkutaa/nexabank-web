@@ -225,7 +225,7 @@ function BrandingTab({ cfg, onSaved }: { cfg: SiteConfig; onSaved: (c: SiteConfi
       <Card>
         <SectionTitle><Mail size={13} style={{ marginRight: 7, verticalAlign: 'middle' }} />Contact & Support</SectionTitle>
         <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(220px,1fr))', gap: 14 }}>
-          {field('Support Email',        'supportEmail',        'support@Securesphere.com')}
+          {field('Support Email',        'supportEmail',        'support@securesb.com')}
           {field('Support Phone',        'supportPhone',        '+1 (800) 000-0000')}
           {field('Headquarters Address', 'headquartersAddress', '123 Main St, New York, NY')}
         </div>

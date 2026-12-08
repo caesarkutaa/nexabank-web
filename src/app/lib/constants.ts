@@ -1,6 +1,6 @@
 export const APP_NAME    = 'Securesphere';
 export const APP_TAGLINE = 'Banking for the Modern Age';
-export const SUPPORT_EMAIL = 'support@Securesphere.com';
+export const SUPPORT_EMAIL = 'support@securesb.com';
 export const SUPPORT_PHONE = '1-800-Securesphere';
 
 export const COOKIE_KEYS = {
