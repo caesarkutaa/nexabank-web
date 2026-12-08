@@ -54,7 +54,7 @@ export default function ContactPage() {
           {/* Contact info */}
           <div style={{ display:'flex', flexDirection:'column', gap:16 }}>
             {[
-              { Icon:Mail,    color:'#f59e0b', label:'Email Support',   val:`support@${bankName.toLowerCase()}.com`,  sub:'Mon–Fri, 9am–6pm ET' },
+              { Icon:Mail,    color:'#f59e0b', label:'Email Support',   val:`support@securesb.com`,  sub:'Mon–Fri, 9am–6pm ET' },
               { Icon:Phone,   color:'#60a5fa', label:'Phone',            val:'1-800-Securesphere',                         sub:'24/7 for account emergencies' },
               { Icon:MapPin,  color:'#34d399', label:'Headquarters',     val:'1 Financial Plaza',                      sub:'New York, NY 10005' },
               { Icon:Clock,   color:'#a78bfa', label:'Support Hours',    val:'Mon–Fri 8am–8pm ET',                    sub:'Sat 9am–5pm ET' },
@@ -88,9 +88,9 @@ export default function ContactPage() {
                 <h3 style={{ fontSize:18, fontWeight:700, color:'#fff', margin:'0 0 8px' }}>Send a Message</h3>
                 <div style={{ display:'grid', gridTemplateColumns:'1fr 1fr', gap:14 }}>
                   <div><label style={{ fontSize:11, fontWeight:700, color:'rgba(255,255,255,.4)', textTransform:'uppercase', letterSpacing:'.06em', display:'block', marginBottom:6 }}>Your Name *</label>
-                    <input style={inp} value={form.name} onChange={upd('name')} placeholder="John Doe" required onFocus={e=>(e.target.style.borderColor='rgba(245,158,11,.5)')} onBlur={e=>(e.target.style.borderColor='rgba(255,255,255,.12)')}/></div>
+                    <input style={inp} value={form.name} onChange={upd('name')} placeholder="" required onFocus={e=>(e.target.style.borderColor='rgba(245,158,11,.5)')} onBlur={e=>(e.target.style.borderColor='rgba(255,255,255,.12)')}/></div>
                   <div><label style={{ fontSize:11, fontWeight:700, color:'rgba(255,255,255,.4)', textTransform:'uppercase', letterSpacing:'.06em', display:'block', marginBottom:6 }}>Email *</label>
-                    <input style={inp} type="email" value={form.email} onChange={upd('email')} placeholder="john@example.com" required onFocus={e=>(e.target.style.borderColor='rgba(245,158,11,.5)')} onBlur={e=>(e.target.style.borderColor='rgba(255,255,255,.12)')}/></div>
+                    <input style={inp} type="email" value={form.email} onChange={upd('email')} placeholder="" required onFocus={e=>(e.target.style.borderColor='rgba(245,158,11,.5)')} onBlur={e=>(e.target.style.borderColor='rgba(255,255,255,.12)')}/></div>
                 </div>
                 <div><label style={{ fontSize:11, fontWeight:700, color:'rgba(255,255,255,.4)', textTransform:'uppercase', letterSpacing:'.06em', display:'block', marginBottom:6 }}>Subject</label>
                   <select style={{ ...inp, appearance:'none', cursor:'pointer' }} value={form.subject} onChange={upd('subject')} onFocus={e=>(e.target.style.borderColor='rgba(245,158,11,.5)')} onBlur={e=>(e.target.style.borderColor='rgba(255,255,255,.12)')}>

@@ -489,14 +489,14 @@ export default function LandingPage() {
           <div ref={stackRef} onMouseMove={onStackMove} onMouseLeave={() => setTilt({ x:0, y:0 })}
             style={{ position:'relative', width:'100%', aspectRatio:'1 / 0.92', transform:`perspective(1000px) rotateX(${tilt.x}deg) rotateY(${tilt.y}deg)`, transition:'transform 0.16s ease' }}>
             <div style={{ position:'absolute', top:0, left:'8%', right:'-2%', ['--r' as any]:'8deg', animation:'float-slow 7s ease-in-out infinite', transform:'rotate(8deg)' }}>
-              <PaymentCard variant="titanium" network="visa" bankName={bankName} tier="Classic" holder="JOHN DOE" number="4921 5530 2284 8847" expiry="04/29" />
+              <PaymentCard variant="titanium" network="visa" bankName={bankName} tier="Classic" holder="" number="4921 5530 2284 8847" expiry="04/29" />
             </div>
             <div style={{ position:'absolute', top:'16%', left:'-2%', right:'6%', ['--r' as any]:'-4deg', animation:'float-slow 6s ease-in-out .6s infinite', transform:'rotate(-4deg)' }}>
-              <PaymentCard variant="gold" network="mastercard" bankName={bankName} tier="Gold" holder="JOHN DOE" number="5412 7788 9013 2201" expiry="09/28" />
+              <PaymentCard variant="gold" network="mastercard" bankName={bankName} tier="Gold" holder="" number="5412 7788 9013 2201" expiry="09/28" />
             </div>
             <div className="card-float" style={{ position:'absolute', top:'36%', left:'4%', right:'2%' }}>
               <div style={{ position:'relative' }}>
-                <PaymentCard variant="obsidian" network="amex" bankName={bankName} tier="Black" holder="JOHN DOE" number="3782 822463 10005" expiry="12/30" />
+                <PaymentCard variant="obsidian" network="amex" bankName={bankName} tier="Black" holder="" number="3782 822463 10005" expiry="12/30" />
                 <div className="approved" style={{ position:'absolute', top:-12, right:-8, border:'2.5px solid rgba(16,185,129,0.8)', borderRadius:7, padding:'5px 11px', fontSize:12, fontWeight:700, letterSpacing:'0.18em', color:'rgba(16,185,129,0.95)', background:'rgba(6,8,16,0.8)', backdropFilter:'blur(8px)', boxShadow:'0 4px 20px rgba(0,0,0,0.5)', transform:'rotate(4deg)' }}>✓ APPROVED</div>
               </div>
             </div>
@@ -587,7 +587,7 @@ export default function LandingPage() {
             <div key={active.id} className="tier-in w-full max-w-[460px] 2xl:max-w-[520px] mx-auto lg:mx-0 lg:justify-self-end" style={{ position:'relative' }}>
               <div style={{ position:'absolute', inset:'-30px', background:'radial-gradient(circle,rgba(245,158,11,0.12),transparent 65%)', filter:'blur(30px)', pointerEvents:'none' }} />
               <div className="card-float" style={{ position:'relative' }}>
-                <PaymentCard variant={active.variant} network={active.network} bankName={bankName} tier={active.name} holder="JOHN DOE" number={active.number} expiry="04/30" />
+                <PaymentCard variant={active.variant} network={active.network} bankName={bankName} tier={active.name} holder="" number={active.number} expiry="04/30" />
               </div>
             </div>
 
