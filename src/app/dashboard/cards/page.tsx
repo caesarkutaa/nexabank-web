@@ -258,7 +258,7 @@ function IssueModal({ accounts, onClose, onDone }: {
               className="nx-inp"
               value={cardHolderName}
               onChange={e => setCardHolderName(e.target.value.toUpperCase())}
-              placeholder="e.g. JOHN DOE"
+              placeholder="e.g. "
               style={{ textTransform: 'uppercase', letterSpacing: '0.05em' }}
             />
             <span style={{ fontSize: 11, color: 'rgba(255,255,255,.3)' }}>Appears on the virtual card</span>
